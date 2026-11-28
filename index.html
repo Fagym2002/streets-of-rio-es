@@ -3027,6 +3027,23 @@ var _deRing=drawEntFrame;drawEntFrame=function(e,f,sx,sy){if(f&&f.ring&&e&&e.cid
 const KSPK={k24:'k24n',k58:'k58n',k59:'k59n'};
 var _cpSpk=curPose;curPose=function(e){const q=_cpSpk(e);if(q&&q.sprWp!==undefined&&e&&e.cid==='jade'&&!e.landed){const nm=JWP[q.sprWp].n;if(KSPK[nm])return PO['kwp_'+KSPK[nm]]}return q};
 
+/* ===== CONTROLE / JOYSTICK (Bluetooth ou USB) — API Gamepad do navegador =====
+   A=COMBO  B=PULO  X=ESPECIAL  Y=SUPER  LB/RB=GALERA  LT=SUPER  RT=ESPECIAL  START=iniciar/pausa  SELECT=voltar
+   direcional ou analógico esquerdo = andar (toque duplo pra frente = correr) */
+const PADMAP={0:'cmb',1:'jmp',2:'spc',3:'max',4:'gal',5:'gal',6:'max',7:'spc',8:'back',9:'start',12:'up',13:'down',14:'left',15:'right'};
+const padH={};let padSeen=false;
+function readPad(){let pads=[];try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){return}
+ const now={};
+ for(const g of pads){if(!g||!g.connected)continue;
+  g.buttons.forEach((bt,i)=>{const b=PADMAP[i];if(b&&(bt.pressed||bt.value>.5))now[b]=1});
+  const ax=g.axes[0]||0,ay=g.axes[1]||0;if(ax<-.45)now.left=1;if(ax>.45)now.right=1;if(ay<-.5)now.up=1;if(ay>.5)now.down=1}
+ for(const b of BTN){const was=!!padH[b],is=!!now[b];
+  if(is&&!was){if(!held[b])tap[b]=1;held[b]=1;if(!padSeen){padSeen=true;try{audioInit()}catch(e){}}}
+  else if(!is&&was){held[b]=0}
+  padH[b]=is}}
+addEventListener('gamepadconnected',e=>{try{GM.fx&&GM.fx.push({k:'txt',x:(GM.camX||0)+W/2,y:120,t:0,d:1.6,s:'CONTROLE CONECTADO'})}catch(_){}});
+var _pollPad=pollInput;pollInput=function(){readPad();return _pollPad()};
+
 </script>
 </body>
 </html>
