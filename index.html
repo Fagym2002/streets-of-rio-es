@@ -3044,6 +3044,35 @@ function readPad(){let pads=[];try{pads=navigator.getGamepads?navigator.getGamep
 addEventListener('gamepadconnected',e=>{try{GM.fx&&GM.fx.push({k:'txt',x:(GM.camX||0)+W/2,y:120,t:0,d:1.6,s:'CONTROLE CONECTADO'})}catch(_){}});
 var _pollPad=pollInput;pollInput=function(){readPad();return _pollPad()};
 
+/* ===== Correção da TELA BRANCA: estado do canvas sempre limpo + recuperação de contexto perdido ===== */
+(function(){
+ function kResetCtx(){try{for(let i=0;i<64;i++)ctx.restore();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if('filter' in ctx)ctx.filter='none';ctx.shadowBlur=0;ctx.shadowColor='rgba(0,0,0,0)';ctx.imageSmoothingEnabled=false}catch(e){}}
+ var _rendW=render;
+ render=function(){kResetCtx();try{_rendW()}catch(e){kResetCtx();try{ctx.setTransform(RES,0,0,RES,0,0)}catch(_){}throw e}};
+ function kClearCaches(){
+  [FCACHE,PORT,KWC,KPF,KHF,KRF,KWPF,R3C].forEach(m=>{try{m.clear()}catch(e){}});
+  [PSPR,ISPR,KSKB].forEach(o=>{for(const k in o)delete o[k]});BALLPX.length=0;
+  try{for(const id in RIG){const r=RIG[id];if(!r||typeof r!=='object')continue;for(const k in r){const v=r[k];if(v&&typeof v==='object'){if(v._px)delete v._px;for(const k2 in v){const w=v[k2];if(w&&typeof w==='object'&&w._px)delete w._px}}}}}catch(e){}
+  TITLEBG=null;ENDBG=null;
+  try{WARMED.clear();for(const p of (GM.players||[]))if(p&&p.cid)warmLook(p.cid)}catch(e){}
+  try{const S_=GM.stage;if(S_&&GM.layers){const W0=GM.layers.L.w;const [mc,mg]=mk(W0,H);NEONS=[];S_.paint(mg,W0,S_);polish(mg,W0,S_);const fw=GM.layers.far.W||(S_.farW||Math.ceil(W+S_.len*S_.parallax)+4);const [fc,fg]=mk(fw,S_.edges?H:150);S_.far(fg,fw);GM.layers.main=mc;GM.layers.far=fc}}catch(e){console.warn('rebuild',e)}}
+ function kRecover(full){try{fit()}catch(e){}kResetCtx();if(full)kClearCaches()}
+ /* contexto 2D perdido (memória de vídeo do celular) */
+ cv.addEventListener('contextlost',ev=>{try{ev.preventDefault()}catch(e){}GM.ctxLost=1;if(GM.st==='play')GM.paused=true});
+ cv.addEventListener('contextrestored',()=>{GM.ctxLost=0;kRecover(true)});
+ /* tela inteira branca ou vazia depois de voltar ao app: confere alguns pixels e reconstrói */
+ const SMP=document.createElement('canvas');SMP.width=5;SMP.height=1;const SG=SMP.getContext('2d',{willReadFrequently:true});
+ function kLooksBroken(){try{const w=cv.width,h=cv.height;if(!w||!h)return false;const pts=[[.25,.3],[.5,.5],[.75,.3],[.3,.8],[.7,.8]];SG.clearRect(0,0,5,1);
+   pts.forEach(([a,b],i)=>SG.drawImage(cv,Math.floor(w*a),Math.floor(h*b),1,1,i,0,1,1));const d=SG.getImageData(0,0,5,1).data;let white=0;
+   for(let i=0;i<5;i++)if(d[i*4]>250&&d[i*4+1]>250&&d[i*4+2]>250)white++;return white>=5}catch(e){return false}}
+ function kCheck(){setTimeout(()=>{kRecover(false);setTimeout(()=>{if(kLooksBroken()){console.warn('tela branca detectada: reconstruindo');kRecover(true)}},120)},60)}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)kCheck()});
+ addEventListener('pageshow',kCheck);addEventListener('focus',kCheck);
+ /* rede de segurança leve: a cada 5 s confere 5 pixels; se a tela ficar branca por 2 checagens seguidas, reconstrói */
+ let bad=0;setInterval(()=>{if(document.hidden)return;if(kLooksBroken()){if(++bad>=2){bad=0;console.warn('tela branca persistente: reconstruindo');kRecover(true)}}else bad=0},5000);
+ window.__kRecover=kRecover;window.__kLooksBroken=kLooksBroken;
+})();
+
 </script>
 </body>
 </html>
