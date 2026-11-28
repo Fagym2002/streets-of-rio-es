@@ -3073,6 +3073,11 @@ var _pollPad=pollInput;pollInput=function(){readPad();return _pollPad()};
  window.__kRecover=kRecover;window.__kLooksBroken=kLooksBroken;
 })();
 
+/* ===== Qualquer objeto arremessado (faquinha, tiro, corrente, fogo dos chefes) derruba a Kau ===== */
+var _dmPJ=damage;damage=function(t,dmg,src,kd,o){
+ if(t&&t.team==='p'&&src&&GM.projs&&GM.projs.indexOf(src)>=0){kd=true;o=Object.assign({},o||{});delete o.stun;o.force=1;t.sarm=0}
+ return _dmPJ(t,dmg,src,kd,o)};
+
 </script>
 </body>
 </html>
