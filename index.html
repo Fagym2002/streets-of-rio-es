@@ -2905,7 +2905,7 @@ function blowHole(h){h.st='open';h.t=5;GM.shake=Math.max(GM.shake,.45);GM.flash=
  for(let i=0;i<6;i++)GM.holeFx.push({k:'chunk',x:h.x,y:h.y,z:4,vz:rnd(200,380),vx:rnd(-90,90),t:0,d:1.2,c:['#3a3a44','#6a6a74','#8a7a60'][i%3]});
  for(const e of GM.ents){if(!holeVictim(e)||!onHole(e,h,10))continue;
   const dir=e.x<h.x?-1:e.x>h.x?1:(e.face?-e.face:1);
-  e.hp=Math.max(0,e.hp-(e.team==='p'?12:22));knock(e,dir,1);e.vz=HOLE_VZ*(e.D&&e.D.boss?.6:1);e.vx=dir*rnd(20,45);e.z=Math.max(e.z,3);e.holeSpin={t:0,T:Math.max(.5,2*e.vz/GRAV*.85)};if(e.cid==='jade'){e.vz*=1.18;e.kHL=1;e.kHt=0;e.kHT=2*e.vz/GRAV;e.vx=dir*Math.max(90,80/e.kHT)}
+  e.hp=Math.max(0,e.hp-(e.team==='p'?12:22));knock(e,dir,1);e.vz=HOLE_VZ*(e.D&&e.D.boss?.6:1);e.vx=dir*rnd(20,45);e.z=Math.max(e.z,3);e.holeSpin={t:0,T:Math.max(.5,2*e.vz/GRAV*.85)};if(e.cid==='jade'&&e.hp>0){e.vz*=1.18;e.kHL=1;e.kHt=0;e.kHT=2*e.vz/GRAV;e.vx=dir*Math.max(90,80/e.kHT)}
   if(e.team==='e'&&GM.players[0])addScore(GM.players[0],200);
   GM.fx.push({k:'pow',x:e.x,y:e.y-50,t:0,d:.7,s:'BUUM!',r:rnd(-.2,.2)})}}
 function drawHoles(){if(!GM.holes)return;for(const h of GM.holes){if(h.st!=='open'&&!(h.st==='armed'&&GM.holeFx.some(f=>f.k==='lid'&&f.h===h)))continue;
@@ -2980,7 +2980,7 @@ var _upRV=updPlayer;updPlayer=function(p,dt){
   if((p.st==='idle'||p.st==='walk')&&(PR.atk||PR.cmb)&&!PR.jmp&&!p.wpn){if(tryPickup(p))return;if(kRevProp(p)){startKRev(p,null);return}}}
  return _updPRV(p,dt)};
 var _updPRV=_upRV;
-function drawEntFrame(e,f,sx,sy){const hs=e.holeSpin;if(!hs||hs.t>=hs.T||(e.cid==='jade'&&ART.jade_hole)){drawFrame(f,sx,sy,e.face);return}
+function drawEntFrame(e,f,sx,sy){const hs=e.holeSpin;if(!hs||hs.t>=hs.T||(e.cid==='jade'&&ART.jade_hole&&e.kHL)){drawFrame(f,sx,sy,e.face);return}
  const k=Math.min(1,hs.t/hs.T),ang=-e.face*k*Math.PI*4,cx=sx+e.face*(f.ox+f.w/2),cy=sy+f.oy+f.h/2;
  ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);ctx.translate(-cx,-cy);drawFrame(f,sx,sy,e.face);ctx.restore()}
 
