@@ -3140,10 +3140,13 @@ function kFalaLoad(){if(KFL||!AC)return;KFL=1;try{const bin=atob(KFALA_B64),u=ne
 function kFala(){if(!AC||!KFB||muted)return;try{const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain();s.buffer=KFB;g.gain.value=.95;s.connect(g);g.connect(AC.destination);s.start();
  /* abaixa a música enquanto ela fala */
  if(typeof musG!=='undefined'&&musG){const v=musG.gain.value;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(v,t);musG.gain.linearRampToValueAtTime(v*.35,t+.15);musG.gain.setValueAtTime(v*.35,t+KFB.duration-.2);musG.gain.linearRampToValueAtTime(v,t+KFB.duration+.3)}}catch(e){}}
-var _lsFala=loadStage;loadStage=function(){const r=_lsFala.apply(this,arguments);GM._falaDone=false;return r};
-var _updFala=update;update=function(dt){_updFala(dt);try{if(AC&&!KFB)kFalaLoad();const p=GM.players&&GM.players[0];
- if(GM.st==='play'&&p&&p.cid==='jade'&&!GM._falaDone&&p.st==='atk'&&p.landed&&KFB){GM._falaDone=true;kFala()}}catch(e){}};
-
+var _lsFala=loadStage;loadStage=function(){const r=_lsFala.apply(this,arguments);GM._falaDone=false;GM._falaSi=GM.si;return r};
+function kFalaTry(){if(GM.st==='play'&&!GM._falaDone&&KFB){GM._falaDone=true;kFala()}}
+/* qualquer golpe da Kau que acerte um inimigo conta (soco, chute, pulo, agarrão, arma, especial) */
+var _dmFala=damage;damage=function(t,dmg,src,kd,o){const r=_dmFala.apply(this,arguments);try{const a=src&&(src.cid?src:(src.owner||null));if(a&&a.cid==='jade'&&t&&t!==a&&t.team&&t.team!==a.team)kFalaTry()}catch(e){}return r};
+var _updFala=update;update=function(dt){_updFala(dt);try{if(AC&&!KFB)kFalaLoad();
+ if(GM.st==='stageIntro'||GM._falaSi!==GM.si){GM._falaDone=false;GM._falaSi=GM.si}
+ const p=GM.players&&GM.players[0];if(p&&p.cid==='jade'&&p.st==='atk'&&p.landed)kFalaTry()}catch(e){}};
 </script>
 </body>
 </html>
