@@ -1336,8 +1336,8 @@ function hitProp(pr,by){pr.hp--;pr.shake=.15;sfx.crash();spark(pr.x,pr.y-20,fals
 const ITEM={maca:{hp:25,name:'MAÇÃ'},acai:{hp:50,name:'AÇAÍ'},frango:{hp:100,name:'FRANGO'},grana:{pts:1000,name:'GRANA'},ouro:{pts:5000,name:'OURO'},vida:{life:1,name:'1 VIDA'},megafone:{gal:1,name:'GALERA'},pipe:{w:1},bat:{w:1},knife:{w:1},bottle:{w:1}};
 function tryPickup(p){for(const it of GM.items){if(it.z>2)continue;if(Math.abs(it.x-p.x)<14&&Math.abs(it.y-p.y)<9){
  const I=ITEM[it.id];
- if(I.w){if(p.wpn)dropWeapon(p);p.wpn={id:it.id,uses:it.uses||WSTAT[it.id].uses};sfx.pick()}
- else{if(I.hp){p.hp=Math.min(p.maxhp,p.hp+I.hp);sfx.food()}if(I.pts){addScore(p,I.pts);sfx.pick()}if(I.life){p.lives++;sfx.oneup()}if(I.gal){p.gal++;sfx.oneup()}}
+ if(I.w){if(p.wpn)dropWeapon(p);p.wpn={id:it.id,uses:it.uses||WSTAT[it.id].uses};sfx.pick();if((it.id==='bat'||it.id==='pipe')&&p.cid==='jade')try{armaFala()}catch(e){}}
+ else{if(I.hp){p.hp=Math.min(p.maxhp,p.hp+I.hp);sfx.food();if(it.id==='acai'&&p.cid==='jade')try{acaiFala()}catch(e){}}if(I.pts){addScore(p,I.pts);sfx.pick()}if(I.life){p.lives++;sfx.oneup()}if(I.gal){p.gal++;sfx.oneup()}}
  GM.items.splice(GM.items.indexOf(it),1);p.st='pick';p.stT=0;GM.fx.push({k:'txt',x:it.x,y:it.y-24,t:0,d:.8,s:I.name||WSTAT[it.id].name});return true}}return false}
 /* ---------- projéteis ---------- */
 function shoot(kind,o){GM.projs.push(Object.assign({kind,t:0,hit:new Set()},o))}
@@ -3146,7 +3146,7 @@ let KFB=null,KFL=0;
 function kFalaLoad(){if(KFL||!AC)return;KFL=1;try{const bin=atob(KFALA_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);AC.decodeAudioData(u.buffer,b=>{KFB=b},()=>{KFL=0})}catch(e){KFL=0}}
 function kFala(){if(!AC||!KFB||muted)return;try{const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain();s.buffer=KFB;g.gain.value=.95;s.connect(g);g.connect(AC.destination);s.start();
  /* abaixa a música enquanto ela fala */
- if(typeof musG!=='undefined'&&musG){const v=musG.gain.value;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(v,t);musG.gain.linearRampToValueAtTime(v*.35,t+.15);musG.gain.setValueAtTime(v*.35,t+KFB.duration-.2);musG.gain.linearRampToValueAtTime(v,t+KFB.duration+.3)}}catch(e){}}
+ if(typeof musG!=='undefined'&&musG){const v=.34;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(v,t);musG.gain.linearRampToValueAtTime(v*.35,t+.15);musG.gain.setValueAtTime(v*.35,t+KFB.duration-.2);musG.gain.linearRampToValueAtTime(v,t+KFB.duration+.3)}}catch(e){}}
 var _lsFala=loadStage;loadStage=function(){const r=_lsFala.apply(this,arguments);GM._falaDone=false;GM._falaSi=GM.si;return r};
 function kFalaTry(){if(GM.st==='play'&&!GM._falaDone&&KFB){GM._falaDone=true;kFala()}}
 /* qualquer golpe da Kau que acerte um inimigo conta (soco, chute, pulo, agarrão, arma, especial) */
@@ -3482,6 +3482,36 @@ var _dmgPunF=damage;damage=function(t,dmg,src,kd,o){const r=_dmgPunF.apply(this,
 }}catch(e){}return r};
 var _smPunF=startMove;startMove=function(e,mv){e._mvSeq=(e._mvSeq||0)+1;return _smPunF.apply(this,arguments)};
 var _ssPunF=startSuper;startSuper=function(p){p._punSup=0;return _ssPunF.apply(this,arguments)};
+
+/* SUPER: sprites do vídeo no mesmo tamanho e proporção dos demais (corpo, cabeça e membros como ela parada) */
+var KSUP_SX=.91,KSUP_SY=.98;const KSUPSC=new WeakMap();
+var _gfSupSc=getFrame;getFrame=function(L,p,w){const f=_gfSupSc(L,p,w);try{if(p&&p.sprU!==undefined&&f&&f.c&&f.w){let o=KSUPSC.get(f.c);if(o)return o;
+ const R=f.c.width/f.w,L0=Math.floor(f.ox*KSUP_SX),R0=Math.ceil((f.ox+f.w)*KSUP_SX),w2=R0-L0,h2=Math.max(1,Math.round(f.h*KSUP_SY));
+ const c=document.createElement('canvas');c.width=Math.round(w2*R);c.height=Math.round(h2*R);const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ g.drawImage(f.c,0,0,f.c.width,f.c.height,Math.round((f.ox*KSUP_SX-L0)*R),0,Math.round(f.w*KSUP_SX*R),c.height);
+ o=Object.assign({},f,{c,w:w2,h:h2,ox:L0,oy:Math.round((f.oy+f.h)*KSUP_SY)-h2});KSUPSC.set(f.c,o);return o}}catch(e){}return f};
+
+
+/* ===== Kau fala "Eu adoro açaí!" assim que pega o açaí do chão ===== */
+let ACAIB=null,ACAIL=0,ACAIS=null;
+function acaiLoad(){if(ACAIL||!AC)return;ACAIL=1;fetch('acai_orig.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{ACAIB=b}).catch(()=>{ACAIL=0})}
+function acaiFala(){if(!AC||muted)return;if(!ACAIB){acaiLoad();return}
+ try{if(ACAIS){try{ACAIS.stop()}catch(e){}ACAIS=null}
+  const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain();s.buffer=ACAIB;g.gain.value=.95;s.connect(g);g.connect(AC.destination);s.start(t+.05);ACAIS=s;s.onended=()=>{if(ACAIS===s)ACAIS=null};
+  /* abaixa a música enquanto ela fala */
+  if(typeof musG!=='undefined'&&musG){const v=.34,d=ACAIB.duration;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(v*.35,t+.12);musG.gain.setValueAtTime(v*.35,t+d-.15);musG.gain.linearRampToValueAtTime(v,t+d+.35)}}catch(e){}}
+update=(function(prev){return function(dt){prev(dt);try{if(AC&&!ACAIB)acaiLoad()}catch(e){}}})(update);
+
+
+/* ===== Kau fala a 5ª fala de "Agora o pau vai torar" assim que pega o taco ou o cano ===== */
+let ARMAB=null,ARMAL=0;
+function armaLoad(){if(ARMAL||!AC)return;ARMAL=1;fetch('arma_orig.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{ARMAB=b}).catch(()=>{ARMAL=0})}
+function armaFala(){if(!AC||muted)return;if(!ARMAB){armaLoad();return}
+ try{if(ACAIS){try{ACAIS.stop()}catch(e){}ACAIS=null}
+  const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain();s.buffer=ARMAB;g.gain.value=.95;s.connect(g);g.connect(AC.destination);s.start(t+.05);ACAIS=s;s.onended=()=>{if(ACAIS===s)ACAIS=null};
+  if(typeof musG!=='undefined'&&musG){const v=.34,d=ARMAB.duration;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(v*.35,t+.12);musG.gain.setValueAtTime(v*.35,t+d-.15);musG.gain.linearRampToValueAtTime(v,t+d+.35)}}catch(e){}}
+update=(function(prev){return function(dt){prev(dt);try{if(AC&&!ARMAB)armaLoad()}catch(e){}}})(update);
+
 
 </script>
 </body>
