@@ -3513,6 +3513,18 @@ function armaFala(){if(!AC||muted)return;if(!ARMAB){armaLoad();return}
 update=(function(prev){return function(dt){prev(dt);try{if(AC&&!ARMAB)armaLoad()}catch(e){}}})(update);
 
 
+/* ===== Kau fala quando acerta o bastão ou o cano no inimigo — uma única vez por fase (gravação do Fagner) ===== */
+let GARMB=null,GARML=0;
+function garmLoad(){if(GARML||!AC)return;GARML=1;fetch('golpe_arma.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{GARMB=b}).catch(()=>{GARML=0})}
+function garmFala(){if(!AC||muted||!GARMB)return false;
+ try{const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain();s.buffer=GARMB;g.gain.value=.95;s.connect(g);g.connect(AC.destination);s.start(t+.02);
+  if(typeof musG!=='undefined'&&musG){const v=.34,d=GARMB.duration;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(v*.35,t+.12);musG.gain.setValueAtTime(v*.35,t+d-.15);musG.gain.linearRampToValueAtTime(v,t+d+.3)}
+  return true}catch(e){return false}}
+update=(function(prev){return function(dt){prev(dt);try{if(AC&&!GARMB)garmLoad();if(GM.si!==GM._garmSi||GM.stageIntro){if(GM.si!==GM._garmSi){GM._garmSi=GM.si;GM._garmDone=false}}}catch(e){}}})(update);
+var _lsGarm=loadStage;loadStage=function(){const r=_lsGarm.apply(this,arguments);GM._garmDone=false;GM._garmSi=GM.si;return r};
+var _dmgGarm=damage;damage=function(t,dmg,src,kd,o){const r=_dmgGarm.apply(this,arguments);
+ try{if(!GM._garmDone&&src&&src.team==='p'&&src.cid==='jade'&&t&&t.team==='e'&&src.wpn&&(src.wpn.id==='bat'||src.wpn.id==='pipe')&&src.st==='atk'){if(garmFala())GM._garmDone=true}}catch(e){}return r};
+
 </script>
 </body>
 </html>
