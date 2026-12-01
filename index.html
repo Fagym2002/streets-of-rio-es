@@ -3467,6 +3467,10 @@ var _dmPct=damage;damage=function(t,dmg,src,kd,o){
 update=(function(prev){return function(dt){prev(dt);try{if(GM&&GM.ents)for(const e of GM.ents){const a=e._spKO;if(!a)continue;
   if(e.hp<=0||e.gone){e._spKO=null;continue}
   if(!spAtk(a)||a.hp<=0){e._spKO=null;e.hp=Math.min(e.hp,.01);damage(e,1,a,true,{force:1,fin:true})}}}catch(err){}}})(update);
+/* SUPER: no avanço (quadro s29) ela vem de frente para o inimigo — o quadro do vídeo estava virado para trás, então é espelhado */
+const KSUP_FLIP=new Set(['s29']);const KSUPFC=new Map();
+var _gfSupFl=getFrame;getFrame=function(L,p,w){const f=_gfSupFl(L,p,w);try{if(p&&p.sprU!==undefined&&f&&f.c&&KSUP_FLIP.has(JSUP[p.sprU].n)){let o=KSUPFC.get(f.c);if(!o){const c=document.createElement('canvas');c.width=f.c.width;c.height=f.c.height;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(f.c,0,0);o=Object.assign({},f,{c,ox:-(f.ox+f.w)});KSUPFC.set(f.c,o)}return o}}catch(e){}return f};
+
 </script>
 </body>
 </html>
