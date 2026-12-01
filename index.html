@@ -3525,6 +3525,12 @@ var _lsGarm=loadStage;loadStage=function(){const r=_lsGarm.apply(this,arguments)
 var _dmgGarm=damage;damage=function(t,dmg,src,kd,o){const r=_dmgGarm.apply(this,arguments);
  try{if(!GM._garmDone&&src&&src.team==='p'&&src.cid==='jade'&&t&&t.team==='e'&&src.wpn&&(src.wpn.id==='bat'||src.wpn.id==='pipe')&&src.st==='atk'){if(garmFala())GM._garmDone=true}}catch(e){}return r};
 
+/* ===== limites por fase: fala do bastão/cano no máximo 2 vezes; fala do açaí 1 vez ===== */
+var _armaF0=armaFala;armaFala=function(){if(!ARMAB||!AC||muted)return _armaF0();if((GM._armaN||0)>=2)return;GM._armaN=(GM._armaN||0)+1;return _armaF0()};
+var _acaiF0=acaiFala;acaiFala=function(){if(!ACAIB||!AC||muted)return _acaiF0();if((GM._acaiN||0)>=1)return;GM._acaiN=(GM._acaiN||0)+1;return _acaiF0()};
+var _lsFalN=loadStage;loadStage=function(){const r=_lsFalN.apply(this,arguments);GM._armaN=0;GM._acaiN=0;GM._falNSi=GM.si;return r};
+update=(function(prev){return function(dt){prev(dt);try{if(GM.si!==GM._falNSi){GM._falNSi=GM.si;GM._armaN=0;GM._acaiN=0}}catch(e){}}})(update);
+
 </script>
 </body>
 </html>
