@@ -3531,6 +3531,30 @@ var _acaiF0=acaiFala;acaiFala=function(){if(!ACAIB||!AC||muted)return _acaiF0();
 var _lsFalN=loadStage;loadStage=function(){const r=_lsFalN.apply(this,arguments);GM._armaN=0;GM._acaiN=0;GM._falNSi=GM.si;return r};
 update=(function(prev){return function(dt){prev(dt);try{if(GM.si!==GM._falNSi){GM._falNSi=GM.si;GM._armaN=0;GM._acaiN=0}}catch(e){}}})(update);
 
+/* ===== Kau fala quando pega a MAÇÃ no chão — 1 vez por fase (gravação do Fagner) ===== */
+let MACAB=null,MACAL=0,MACAS=null;
+function macaLoad(){if(MACAL||!AC)return;MACAL=1;fetch('maca_fala.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{MACAB=b}).catch(()=>{MACAL=0})}
+function macaFala(){if(!AC||muted)return;if(!MACAB){macaLoad();return}if((GM._macaN||0)>=1)return;GM._macaN=(GM._macaN||0)+1;
+ try{if(typeof ACAIS!=='undefined'&&ACAIS){try{ACAIS.stop()}catch(e){}}if(MACAS){try{MACAS.stop()}catch(e){}}
+  const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain();s.buffer=MACAB;g.gain.value=.95;s.connect(g);g.connect(AC.destination);s.start(t+.05);MACAS=s;s.onended=()=>{if(MACAS===s)MACAS=null};
+  if(typeof musG!=='undefined'&&musG){const v=.34,d=MACAB.duration;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(v*.35,t+.12);musG.gain.setValueAtTime(v*.35,t+d-.15);musG.gain.linearRampToValueAtTime(v,t+d+.3)}}catch(e){}}
+update=(function(prev){return function(dt){prev(dt);try{if(AC&&!MACAB)macaLoad();if(GM.si!==GM._macaSi){GM._macaSi=GM.si;GM._macaN=0}}catch(e){}}})(update);
+var _lsMaca=loadStage;loadStage=function(){const r=_lsMaca.apply(this,arguments);GM._macaN=0;GM._macaSi=GM.si;return r};
+var _tpMaca=tryPickup;tryPickup=function(p){const n0=GM.fx.length;const r=_tpMaca.apply(this,arguments);
+ try{if(r&&p&&p.cid==='jade'){for(let i=n0;i<GM.fx.length;i++){const f=GM.fx[i];if(f&&f.k==='txt'&&f.s===ITEM.maca.name){macaFala();break}}}}catch(e){}return r};
+
+/* ===== Kau fala quando pega a GRANA no chão — 1 vez por fase (gravação do Fagner) ===== */
+let GRANB=null,GRANL=0;
+function granLoad(){if(GRANL||!AC)return;GRANL=1;fetch('grana_fala.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{GRANB=b}).catch(()=>{GRANL=0})}
+function granaFala(){if(!AC||muted)return;if(!GRANB){granLoad();return}if((GM._granN||0)>=1)return;GM._granN=(GM._granN||0)+1;
+ try{if(typeof ACAIS!=='undefined'&&ACAIS){try{ACAIS.stop()}catch(e){}}if(MACAS){try{MACAS.stop()}catch(e){}}
+  const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain();s.buffer=GRANB;g.gain.value=.95;s.connect(g);g.connect(AC.destination);s.start(t+.05);MACAS=s;s.onended=()=>{if(MACAS===s)MACAS=null};
+  if(typeof musG!=='undefined'&&musG){const v=.34,d=GRANB.duration;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(v*.35,t+.12);musG.gain.setValueAtTime(v*.35,t+d-.15);musG.gain.linearRampToValueAtTime(v,t+d+.3)}}catch(e){}}
+update=(function(prev){return function(dt){prev(dt);try{if(AC&&!GRANB)granLoad();if(GM.si!==GM._granSi){GM._granSi=GM.si;GM._granN=0}}catch(e){}}})(update);
+var _lsGran=loadStage;loadStage=function(){const r=_lsGran.apply(this,arguments);GM._granN=0;GM._granSi=GM.si;return r};
+var _tpGran=tryPickup;tryPickup=function(p){const n0=GM.fx.length;const r=_tpGran.apply(this,arguments);
+ try{if(r&&p&&p.cid==='jade'){for(let i=n0;i<GM.fx.length;i++){const f=GM.fx[i];if(f&&f.k==='txt'&&f.s===ITEM.grana.name){granaFala();break}}}}catch(e){}return r};
+
 </script>
 </body>
 </html>
