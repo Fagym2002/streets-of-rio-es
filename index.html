@@ -3555,6 +3555,15 @@ var _lsGran=loadStage;loadStage=function(){const r=_lsGran.apply(this,arguments)
 var _tpGran=tryPickup;tryPickup=function(p){const n0=GM.fx.length;const r=_tpGran.apply(this,arguments);
  try{if(r&&p&&p.cid==='jade'){for(let i=n0;i<GM.fx.length;i++){const f=GM.fx[i];if(f&&f.k==='txt'&&f.s===ITEM.grana.name){granaFala();break}}}}catch(e){}return r};
 
+/* ===== áudio quando a PEDRA arremessada acerta o inimigo (gravação do Fagner) ===== */
+let PEDB=null,PEDL=0,PEDS=null;
+function pedLoad(){if(PEDL||!AC)return;PEDL=1;fetch('pedra_acerto.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{PEDB=b}).catch(()=>{PEDL=0})}
+function pedraFala(){if(!AC||muted)return;if(!PEDB){pedLoad();return}
+ try{if(PEDS){try{PEDS.stop()}catch(e){}}const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain();s.buffer=PEDB;g.gain.value=.95;s.connect(g);g.connect(AC.destination);s.start(t+.02);PEDS=s;s.onended=()=>{if(PEDS===s)PEDS=null};
+  if(typeof musG!=='undefined'&&musG){const v=.34,d=PEDB.duration;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(v*.35,t+.12);musG.gain.setValueAtTime(v*.35,t+d-.15);musG.gain.linearRampToValueAtTime(v,t+d+.3)}}catch(e){}}
+update=(function(prev){return function(dt){prev(dt);try{if(AC&&!PEDB)pedLoad()}catch(e){}}})(update);
+var _dmgPed=damage;damage=function(t,dmg,src,kd,o){const r=_dmgPed.apply(this,arguments);try{if(src&&src.kind==='pwpn'&&src.id==='rock'&&t&&t.team==='e'&&!src._pedOk){src._pedOk=1;pedraFala()}}catch(e){}return r};
+
 </script>
 </body>
 </html>
