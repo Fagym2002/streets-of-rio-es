@@ -2706,7 +2706,7 @@ function drawEnt(e){if(e.st==='dead'&&Math.floor(e.stT*14)%2)return;if(e.inv>0&&
  drawTrail(e);const tb=typeof tecoBall==='function'?tecoBall(e):null;
  if(tb){ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(Math.round(tb.x-GM.camX)-3,Math.round(e.y)-1,7,2)}
  const tbBack=tb&&e.st==='idle'&&tb.z<14;if(tbBack)drawBallPx(tb.x-GM.camX,e.y-tb.z,tb.spin);drawEntFrame(e,f,sx,sy);if(tb&&!tbBack)drawBallPx(tb.x-GM.camX,e.y-tb.z,tb.spin);
- if(e.hitFlash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55;drawFrame(f,sx,sy,e.face);ctx.restore()}
+ if(e.hitFlash>0&&e.team!=='e'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55;drawFrame(f,sx,sy,e.face);ctx.restore()}
  if(e.glow>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.2+.06*Math.sin(GM.t*7);drawFrame(f,sx,sy,e.face);ctx.restore()}
  if(e.st==='egrab'&&e.D.ai!=='marretao'&&e.prey&&Math.floor(e.stT*8)%2)T('SOLTA!',sx,sy-74*sOf(e),'#fff',8,'center');
  if(e.st==='grabbed'&&e.team==='p'&&blink(.15))T('MEXE!',sx,sy-70,'#ffd21f',8,'center')}
@@ -3672,7 +3672,6 @@ var _deReg=drawEnt;drawEnt=function(e){if(!e||!(e.D&&e.D.spr==='regata')||!ART.e
  else{e._rfd=null;let fc=e.face;if(e.st==='idle'||e.st==='walk'){if(e.face!==e._fq){e._fq=e.face;e._fqT=GM.t}if(e._df==null||GM.t-e._fqT>.12)e._df=e._fq;fc=e._df}else{e._df=e.face;e._fq=e.face}if(fc===1)ctx.scale(-1,1)}
  if(rot){ctx.translate(0,-4);ctx.rotate(rot);}
  ctx.drawImage(im,m.x*R,0,m.w*R,m.h*R,m.ox,m.oy,m.w,m.h);
- if(e.hitFlash>0||e.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5;ctx.drawImage(im,m.x*R,0,m.w*R,m.h*R,m.ox,m.oy,m.w,m.h)}
  ctx.restore()};
 
 </script>
